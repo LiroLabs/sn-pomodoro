@@ -22,39 +22,32 @@
     </svg>
 
     <div id="app" class="phase-idle" data-state="loading">
-      <div class="bar">
-        <div class="timer-block">
+      <div class="top">
+        <div class="bar" id="bar">
+          <button id="fold-btn" class="icon-btn fold" title="Collapse" aria-label="Collapse"><svg><use href="#i-chevron" /></svg></button>
           <span id="phase" class="phase-pill">Ready</span>
           <span id="time" class="time">50:00</span>
-        </div>
-
-        <div class="controls">
-          <button id="btn-main" class="btn-round primary" title="Start sprint" aria-label="Start sprint"><svg><use href="#i-play" /></svg></button>
-          <button id="btn-skip" class="btn-round" title="Skip" aria-label="Skip"><svg><use href="#i-skip" /></svg></button>
-          <button id="btn-stop" class="btn-round" title="Stop" aria-label="Stop"><svg><use href="#i-stop" /></svg></button>
-        </div>
-
-        <div class="task">
+          <span class="controls">
+            <button id="btn-main" class="btn-round primary" title="Start sprint" aria-label="Start sprint"><svg><use href="#i-play" /></svg></button>
+            <button id="btn-skip" class="btn-round" title="Skip" aria-label="Skip"><svg><use href="#i-skip" /></svg></button>
+            <button id="btn-stop" class="btn-round" title="Stop" aria-label="Stop"><svg><use href="#i-stop" /></svg></button>
+          </span>
           <button id="task-btn" class="task-btn" title="Switch task" aria-haspopup="true">
             <span class="dot"></span>
-            <span class="task-text">
-              <span class="task-label" id="task-label">Working on</span>
-              <span class="task-title" id="task-title">No note selected</span>
-            </span>
+            <span class="task-title" id="task-title">No note selected</span>
+            <span class="tag this-note" id="this-note" hidden>this note</span>
             <svg class="chev"><use href="#i-chevron" /></svg>
           </button>
           <button id="adopt-btn" class="btn-pill" title="Track time on the note you have open">Work on this note</button>
+          <span class="tools">
+            <span id="today" class="today" title="Time tracked today"></span>
+            <button id="sound-btn" class="icon-btn warn" title="Sound is blocked: click to enable" hidden><svg><use href="#i-muted" /></svg></button>
+            <button id="export-btn" class="icon-btn" title="Export CSV" aria-label="Export CSV"><svg><use href="#i-download" /></svg></button>
+            <button id="settings-btn" class="icon-btn" title="Settings" aria-label="Settings"><svg><use href="#i-gear" /></svg></button>
+          </span>
         </div>
-
-        <div class="tools">
-          <span id="today" class="today" title="Time tracked today"></span>
-          <button id="sound-btn" class="icon-btn warn" title="Sound is blocked: click to enable" hidden><svg><use href="#i-muted" /></svg></button>
-          <button id="export-btn" class="icon-btn" title="Export CSV" aria-label="Export CSV"><svg><use href="#i-download" /></svg></button>
-          <button id="settings-btn" class="icon-btn" title="Settings" aria-label="Settings"><svg><use href="#i-gear" /></svg></button>
-        </div>
+        <div class="progress"><div id="progress-fill" class="progress-fill"></div></div>
       </div>
-
-      <div class="progress"><div id="progress-fill" class="progress-fill"></div></div>
 
       <div id="hint" class="hint" hidden></div>
 
@@ -108,7 +101,7 @@
             </span>
           </div>
         </div>
-        <p class="muted small">Duration changes apply from the next sprint or break.</p>
+        <p class="muted small">Duration changes apply from the next sprint or break. <span id="frame-info"></span></p>
       </section>
 
       <!-- Export -->

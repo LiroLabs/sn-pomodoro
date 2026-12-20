@@ -71,6 +71,7 @@
       lastSession: null, // { d, n }
       timer: idleTimer(),
       log: [], // [{ d, n, u, a, b, s }] day, session, uuid, start, end, tracked seconds
+      ui: { collapsed: false },
     }
   }
 
@@ -111,6 +112,7 @@
       lastSession: s.lastSession && s.lastSession.d ? s.lastSession : null,
       timer: s.timer && typeof s.timer === 'object' ? { ...idleTimer(), ...s.timer } : idleTimer(),
       log: Array.isArray(s.log) ? s.log.filter((e) => e && e.u && Number.isFinite(e.a) && Number.isFinite(e.b)) : [],
+      ui: { collapsed: !!(s.ui && s.ui.collapsed) },
     }
   }
 
