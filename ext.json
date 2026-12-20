@@ -1,0 +1,12 @@
+{
+  "identifier": "com.lirolabs.pomodoro-tracker",
+  "name": "Pomodoro Tracker",
+  "content_type": "SN|Component",
+  "area": "editor-stack",
+  "version": "1.0.0",
+  "description": "Pomodoro timer and time tracker per note, with configurable sprints, breaks, sound alerts and CSV export. By LiroLabs.",
+  "url": "https://lirolabs.github.io/sn-pomodoro/index.html",
+  "latest_url": "https://lirolabs.github.io/sn-pomodoro/ext.json",
+  "marketing_url": "https://github.com/LiroLabs/sn-pomodoro",
+  "thumbnail_url": ""
+}

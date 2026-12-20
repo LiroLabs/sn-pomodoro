@@ -1,0 +1,12 @@
+:root {
+  --sn-stylekit-background-color: #1c1d21;
+  --sn-stylekit-foreground-color: #e8e8ea;
+  --sn-stylekit-paragraph-text-color: #d0d0d4;
+  --sn-stylekit-contrast-background-color: #26272c;
+  --sn-stylekit-border-color: #34353b;
+  --sn-stylekit-neutral-color: #8d8e96;
+  --sn-stylekit-info-color: #5e9cff;
+  --sn-stylekit-info-contrast-color: #0b0c0e;
+  --sn-stylekit-success-color: #46c46a;
+  --sn-stylekit-warning-color: #f0b23a;
+}

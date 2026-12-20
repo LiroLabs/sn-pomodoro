@@ -1,0 +1,10 @@
+{
+  "name": "sn-pomodoro",
+  "version": "1.0.0",
+  "description": "Pomodoro timer and per-note time tracker plugin for Standard Notes",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/core.test.js"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pomodoro Tracker</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor" /></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1" fill="currentColor" /><rect x="13.5" y="5" width="4" height="14" rx="1" fill="currentColor" /></symbol>
+      <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 6.2v11.6a.8.8 0 0 0 1.25.66L14.5 12.7a.8.8 0 0 0 0-1.4L6.25 5.54A.8.8 0 0 0 5 6.2z" fill="currentColor" /><rect x="16.5" y="5.5" width="2.5" height="13" rx="1" fill="currentColor" /></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor" /></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zm7.43-2.27.06-.93-.06-.93 2.01-1.57a.5.5 0 0 0 .12-.64l-1.9-3.3a.5.5 0 0 0-.61-.22l-2.37.96a7.3 7.3 0 0 0-1.61-.93L14.7 2.9a.5.5 0 0 0-.5-.4h-3.8a.5.5 0 0 0-.5.42l-.36 2.5a7.3 7.3 0 0 0-1.6.93l-2.38-.96a.5.5 0 0 0-.6.22l-1.9 3.3a.5.5 0 0 0 .11.64l2.01 1.57-.06.93.06.93-2 1.57a.5.5 0 0 0-.12.64l1.9 3.3a.5.5 0 0 0 .61.22l2.37-.96c.5.38 1.03.7 1.6.93l.37 2.5a.5.5 0 0 0 .5.42h3.8a.5.5 0 0 0 .5-.42l.36-2.5a7.3 7.3 0 0 0 1.6-.93l2.38.96a.5.5 0 0 0 .6-.22l1.9-3.3a.5.5 0 0 0-.11-.64z" fill="currentColor" /></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11m0 0-4.5-4.5M12 14.5l4.5-4.5M4.5 16v2.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-muted" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" /><path d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></symbol>
+      <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M12 13.5V9.5M9.5 2.75h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 1.5h-15L6 16.5zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></symbol>
+    </svg>
+
+    <div id="app" class="phase-idle" data-state="loading">
+      <div class="bar">
+        <div class="timer-block">
+          <span id="phase" class="phase-pill">Ready</span>
+          <span id="time" class="time">50:00</span>
+        </div>
+
+        <div class="controls">
+          <button id="btn-main" class="btn-round primary" title="Start sprint" aria-label="Start sprint"><svg><use href="#i-play" /></svg></button>
+          <button id="btn-skip" class="btn-round" title="Skip" aria-label="Skip"><svg><use href="#i-skip" /></svg></button>
+          <button id="btn-stop" class="btn-round" title="Stop" aria-label="Stop"><svg><use href="#i-stop" /></svg></button>
+        </div>
+
+        <div class="task">
+          <button id="task-btn" class="task-btn" title="Switch task" aria-haspopup="true">
+            <span class="dot"></span>
+            <span class="task-text">
+              <span class="task-label" id="task-label">Working on</span>
+              <span class="task-title" id="task-title">No note selected</span>
+            </span>
+            <svg class="chev"><use href="#i-chevron" /></svg>
+          </button>
+          <button id="adopt-btn" class="btn-pill" title="Track time on the note you have open">Work on this note</button>
+        </div>
+
+        <div class="tools">
+          <span id="today" class="today" title="Time tracked today"></span>
+          <button id="sound-btn" class="icon-btn warn" title="Sound is blocked: click to enable" hidden><svg><use href="#i-muted" /></svg></button>
+          <button id="export-btn" class="icon-btn" title="Export CSV" aria-label="Export CSV"><svg><use href="#i-download" /></svg></button>
+          <button id="settings-btn" class="icon-btn" title="Settings" aria-label="Settings"><svg><use href="#i-gear" /></svg></button>
+        </div>
+      </div>
+
+      <div class="progress"><div id="progress-fill" class="progress-fill"></div></div>
+
+      <div id="hint" class="hint" hidden></div>
+
+      <!-- Switch task -->
+      <section id="panel-notes" class="panel" hidden>
+        <div class="panel-head"><span>Switch task</span><button class="icon-btn small" data-close aria-label="Close"><svg><use href="#i-close" /></svg></button></div>
+        <ul id="notes-list" class="notes-list"></ul>
+        <p class="muted small">To track a note that isn't listed, open it and press <b>Work on this note</b>.</p>
+      </section>
+
+      <!-- Settings -->
+      <section id="panel-settings" class="panel" hidden>
+        <div class="panel-head"><span>Settings</span><button class="icon-btn small" data-close aria-label="Close"><svg><use href="#i-close" /></svg></button></div>
+
+        <div class="card">
+          <div class="row head">
+            <svg class="row-icon"><use href="#i-timer" /></svg>
+            <div class="row-text"><div class="row-title">Pomodoros</div><div class="row-desc">Alternate focused work sprints with timed breaks.</div></div>
+            <label class="switch"><input type="checkbox" id="s-pomodoros" /><span></span></label>
+          </div>
+          <div class="sub" id="pomodoro-sub">
+            <div class="row"><span class="row-title" title="Length of each focus sprint">Work sprint</span><select id="s-workMin"></select></div>
+            <div class="row"><span class="row-title" title="Break after each sprint">Short break</span><select id="s-shortMin"></select></div>
+            <div class="row"><span class="row-title" title="Longer break after several sprints">Long break</span><select id="s-longMin"></select></div>
+            <div class="row"><span class="row-title" title="Number of sprints before a long break">Long break after</span><select id="s-longAfter"></select></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row head">
+            <svg class="row-icon"><use href="#i-bell" /></svg>
+            <div class="row-text"><div class="row-title">Timed alerts during a task</div><div class="row-desc">Play recurring alerts while a focus session is running.</div></div>
+            <label class="switch"><input type="checkbox" id="s-alertsOn" /><span></span></label>
+          </div>
+          <div class="sub" id="alerts-sub">
+            <div class="row"><span class="row-title" title="How often the reminder plays">Task alert timings</span><select id="s-alertMin"></select></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <span class="row-title">Volume</span>
+            <input type="range" id="s-volume" min="0" max="1" step="0.05" />
+          </div>
+          <div class="row test-row">
+            <span class="row-title">Test sounds</span>
+            <span class="btn-group">
+              <button class="btn-pill" data-test="workEnd">Sprint end</button>
+              <button class="btn-pill" data-test="breakEnd">Break end</button>
+              <button class="btn-pill" data-test="alert">Alert</button>
+            </span>
+          </div>
+        </div>
+        <p class="muted small">Duration changes apply from the next sprint or break.</p>
+      </section>
+
+      <!-- Export -->
+      <section id="panel-export" class="panel" hidden>
+        <div class="panel-head"><span>Export CSV</span><button class="icon-btn small" data-close aria-label="Close"><svg><use href="#i-close" /></svg></button></div>
+        <div class="export-grid">
+          <label>From <input type="date" id="x-from" /></label>
+          <label>To <input type="date" id="x-to" /></label>
+          <span class="btn-group">
+            <button class="btn-pill" data-range="today">Today</button>
+            <button class="btn-pill" data-range="week">This week</button>
+            <button class="btn-pill" data-range="month">This month</button>
+            <button class="btn-pill" data-range="all">All</button>
+          </span>
+        </div>
+        <div class="export-foot">
+          <span id="x-summary" class="muted"></span>
+          <button id="x-download" class="btn-pill primary"><svg><use href="#i-download" /></svg> Download CSV</button>
+        </div>
+        <button id="x-show" class="link small">Download not working? Show the CSV text</button>
+        <textarea id="x-text" class="csv-text" readonly hidden></textarea>
+      </section>
+    </div>
+
+    <script src="js/core.js"></script>
+    <script src="js/bridge.js"></script>
+    <script src="js/sounds.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
