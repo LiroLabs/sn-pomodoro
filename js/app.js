@@ -15,8 +15,11 @@
     skip: $('btn-skip'),
     stop: $('btn-stop'),
     taskBtn: $('task-btn'),
-    taskLabel: $('task-label'),
     taskTitle: $('task-title'),
+    thisNote: $('this-note'),
+    fold: $('fold-btn'),
+    bar: $('bar'),
+    frameInfo: $('frame-info'),
     adopt: $('adopt-btn'),
     today: $('today'),
     soundBtn: $('sound-btn'),
@@ -43,6 +46,9 @@
   let hintTimer = null
   let prevActive = null
   let prevSprint = null
+  let lastHeight = 0
+  let heightRetries = 0
+  const MAX_HEIGHT = 320 // taller content scrolls inside the strip
 
   const sounds = window.Sounds()
   const scheduled = new Map() // key -> { handle, at }
@@ -73,6 +79,7 @@
     render()
     setInterval(loop, 500)
     setInterval(reschedule, 5 * MIN) // re-sync the audio clock now and then
+    setInterval(checkHeight, 1500)
     new ResizeObserver(syncHeight).observe(el.app)
     syncHeight()
   }
@@ -218,7 +225,7 @@
     const paused = t.phase !== 'idle' && !t.running
     const cur = state.current
 
-    el.app.className = `phase-${t.phase}${paused ? ' paused' : ''}${cur ? '' : ' no-note'}`
+    el.app.className = `phase-${t.phase}${paused ? ' paused' : ''}${cur ? '' : ' no-note'}${state.ui.collapsed ? ' folded' : ''}`
 
     // phase + time
     let label = 'Ready'
@@ -258,14 +265,12 @@
 
     // task
     const isOpen = cur && openNote && openNote.uuid === cur.uuid
-    if (cur) {
-      el.taskLabel.textContent = (t.phase === 'work' ? 'Working on' : 'Task') + (isOpen ? ' · this note' : '')
-      el.taskTitle.textContent = cur.title
-    } else {
-      el.taskLabel.textContent = 'Task'
-      el.taskTitle.textContent = 'No note selected'
-    }
-    el.taskBtn.title = cur ? `${cur.title}\nClick to switch task` : 'Click to choose a task'
+    el.taskTitle.textContent = cur ? cur.title : 'No note selected'
+    el.thisNote.hidden = !isOpen
+    el.taskBtn.title = cur ? `Working on: ${cur.title}\nClick to switch task` : 'Click to choose a task'
+    el.fold.title = state.ui.collapsed ? 'Expand' : 'Collapse'
+    el.fold.setAttribute('aria-label', el.fold.title)
+    if (el.frameInfo) el.frameInfo.textContent = `(frame ${window.innerHeight}px, asked ${lastHeight}px)`
     const canAdopt = openNote && !isOpen
     el.adopt.hidden = !canAdopt
     el.adopt.textContent = cur && t.phase === 'work' ? 'Switch to this note' : 'Work on this note'
@@ -349,7 +354,22 @@
   }
 
   function syncHeight() {
-    if (bridge.registered) bridge.setHeight(el.app.offsetHeight)
+    if (!bridge.registered) return
+    const wanted = Math.min(el.app.offsetHeight, MAX_HEIGHT)
+    if (wanted !== lastHeight) {
+      lastHeight = wanted
+      heightRetries = 0
+      bridge.setHeight(wanted)
+    }
+  }
+
+  /** Standard Notes sometimes ignores the first resize request: ask again a few times if the frame didn't change. */
+  function checkHeight() {
+    if (!bridge.registered || !lastHeight) return
+    if (Math.abs(window.innerHeight - lastHeight) > 2 && heightRetries < 5) {
+      heightRetries++
+      bridge.setHeight(lastHeight)
+    }
   }
 
   function showHint(text, sticky) {
@@ -397,6 +417,23 @@
     if (openNote) act((s, n) => C.setCurrentNote(s, openNote, n))
   })
   el.soundBtn.addEventListener('click', () => sounds.unlock().then(() => render()))
+
+  /*
+   * Folding is not saved on its own: in current Standard Notes every save hides stack plugins
+   * until another note is opened. The fold state is stored with the next real save instead.
+   */
+  function setFolded(folded) {
+    state = { ...state, ui: { ...state.ui, collapsed: folded } }
+    if (folded && openPanel) togglePanel(null)
+    render()
+  }
+  el.fold.addEventListener('click', (e) => {
+    e.stopPropagation()
+    setFolded(!state.ui.collapsed)
+  })
+  el.bar.addEventListener('click', () => {
+    if (state.ui.collapsed) setFolded(false)
+  })
 
   // ---------------- settings ----------------
 

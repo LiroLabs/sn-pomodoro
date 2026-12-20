@@ -27,7 +27,11 @@ body {
   color: var(--text);
   font-family: var(--font);
   font-size: 13px;
-  overflow: hidden;
+}
+html {
+  /* panels scroll inside the strip when it is shorter than its content (only html, so the bar can stay sticky) */
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 button,
 select,
@@ -62,30 +66,37 @@ svg {
   --phase: var(--warn);
 }
 
-/* ---------- main bar ---------- */
+/* ---------- main bar: one compact line ---------- */
+.top {
+  position: sticky; /* controls stay visible while a panel scrolls */
+  top: 0;
+  z-index: 2;
+  background: var(--bg);
+}
 .bar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
-  padding: 7px 12px;
-  min-height: 46px;
+  gap: 8px;
+  height: 34px;
+  padding: 0 8px 0 4px;
+  white-space: nowrap;
+  overflow: hidden;
 }
-.timer-block {
-  display: flex;
-  align-items: center;
-  gap: 9px;
+.fold svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.15s;
 }
 .phase-pill {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  padding: 3px 8px;
+  padding: 2px 7px;
   border-radius: 999px;
   color: var(--phase);
   background: color-mix(in srgb, var(--phase) 13%, transparent);
-  white-space: nowrap;
+  flex: none;
 }
 .phase-idle .phase-pill {
   color: var(--muted);
@@ -94,11 +105,10 @@ svg {
 .time {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
-  font-size: 22px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 650;
   color: var(--fg);
-  min-width: 4.6ch;
-  letter-spacing: -0.01em;
+  flex: none;
 }
 .phase-idle .time,
 .paused .time {
@@ -106,12 +116,13 @@ svg {
 }
 
 .controls {
-  display: flex;
-  gap: 5px;
+  display: inline-flex;
+  gap: 3px;
+  flex: none;
 }
 .btn-round {
-  width: 30px;
-  height: 30px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   border: 1px solid var(--border);
   background: var(--bg);
@@ -130,7 +141,6 @@ svg {
   color: var(--accent-fg);
 }
 .btn-round.primary:hover:not(:disabled) {
-  background: var(--phase);
   filter: brightness(1.08);
 }
 .btn-round:disabled {
@@ -138,27 +148,20 @@ svg {
   cursor: not-allowed;
 }
 .btn-round svg {
-  width: 15px;
-  height: 15px;
+  width: 12px;
+  height: 12px;
 }
 
-/* ---------- task ---------- */
-.task {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1 1 220px;
-  min-width: 0;
-}
 .task-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
-  max-width: 100%;
-  padding: 4px 8px 4px 9px;
+  flex: 0 1 auto;
+  height: 26px;
+  padding: 0 6px 0 8px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 7px;
   background: transparent;
   text-align: left;
 }
@@ -168,8 +171,8 @@ svg {
   background: var(--contrast);
 }
 .dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--muted);
   flex: none;
@@ -181,25 +184,15 @@ svg {
 }
 @keyframes pulse {
   50% {
-    box-shadow: 0 0 0 5px color-mix(in srgb, var(--phase) 8%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--phase) 8%, transparent);
   }
-}
-.task-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  line-height: 1.2;
-}
-.task-label {
-  font-size: 10.5px;
-  color: var(--muted);
 }
 .task-title {
   font-weight: 600;
   color: var(--fg);
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
 }
 .no-note .task-title {
   color: var(--muted);
@@ -207,21 +200,26 @@ svg {
 }
 .chev {
   color: var(--muted);
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
 }
 
 .btn-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 11px;
+  padding: 4px 10px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--bg);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
+}
+.bar .btn-pill {
+  padding: 2px 9px;
+  font-size: 11.5px;
+  flex: none;
 }
 .btn-pill:hover {
   background: var(--contrast);
@@ -244,21 +242,21 @@ svg {
 }
 
 .tools {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 1px;
   margin-left: auto;
+  flex: none;
 }
 .today {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--muted);
-  margin-right: 6px;
-  white-space: nowrap;
+  margin-right: 4px;
   font-variant-numeric: tabular-nums;
 }
 .icon-btn {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 7px;
   border: none;
   background: transparent;
@@ -267,6 +265,11 @@ svg {
   align-items: center;
   justify-content: center;
   padding: 0;
+  flex: none;
+}
+.icon-btn svg {
+  width: 15px;
+  height: 15px;
 }
 .icon-btn:hover,
 .icon-btn[aria-expanded='true'] {
@@ -277,13 +280,47 @@ svg {
   color: var(--warn);
 }
 .icon-btn.small {
-  width: 24px;
+  width: 22px;
+  height: 22px;
+}
+
+/* ---------- folded: a thin line with time and task ---------- */
+.folded .bar {
   height: 24px;
+  gap: 7px;
+  cursor: pointer;
+}
+.folded .fold svg {
+  transform: rotate(180deg);
+}
+.folded .phase-pill,
+.folded .controls,
+.folded #adopt-btn,
+.folded .tools,
+.folded .chev,
+.folded .this-note {
+  display: none !important;
+}
+.folded .time {
+  font-size: 12.5px;
+}
+.folded .task-btn {
+  height: 22px;
+  padding: 0 4px;
+  pointer-events: none;
+}
+.folded .task-title {
+  font-size: 12px;
+  font-weight: 500;
+}
+.folded .icon-btn {
+  width: 22px;
+  height: 22px;
 }
 
 /* ---------- progress ---------- */
 .progress {
-  height: 3px;
+  height: 2px;
   background: var(--contrast);
 }
 .progress-fill {
@@ -297,7 +334,7 @@ svg {
 }
 
 .hint {
-  padding: 6px 12px;
+  padding: 5px 10px;
   font-size: 12px;
   color: var(--muted);
   background: var(--contrast);
@@ -550,11 +587,17 @@ input[type='range'] {
   resize: vertical;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 620px) {
   .today {
     display: none;
   }
-  .time {
-    font-size: 20px;
+}
+@media (max-width: 460px) {
+  .phase-pill,
+  .this-note {
+    display: none !important;
+  }
+  .bar {
+    gap: 6px;
   }
 }

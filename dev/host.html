@@ -14,8 +14,9 @@
       body.dark main { background: #1c1d21; }
       h1 { margin: 0; padding: 14px 18px 4px; font-size: 20px; }
       .editor { flex: 1; padding: 6px 18px; color: #666; }
-      #stack { width: 100%; height: 50px; }
-      #stack iframe { width: 100%; height: 100%; border: 0; display: block; }
+      #stack { width: 100%; }
+      #stack iframe { width: 100%; border: 0; display: block; }
+      #stack.sized iframe { height: 100%; }
       .opts { margin-top: 16px; font-size: 12px; color: #777; }
       .opts label { display: block; margin: 6px 0; }
       #log { font: 11px monospace; white-space: pre-wrap; max-height: 160px; overflow: auto; margin-top: 8px; color: #888; }
@@ -29,6 +30,7 @@
         <label><input type="checkbox" id="reload" checked /> Reload plugin on note switch (like Standard Notes)</label>
         <label><input type="checkbox" id="dark" /> Dark theme</label>
         <label><input type="checkbox" id="mobile" /> Narrow (mobile)</label>
+        <label><input type="checkbox" id="nosize" /> Ignore set-size (fixed 150px frame)</label>
         <button id="clear">Clear stored plugin data</button>
         <div id="log"></div>
       </div>
@@ -59,6 +61,8 @@
       function mount() {
         const stack = document.getElementById('stack')
         stack.innerHTML = ''
+        stack.className = ''
+        stack.style.height = ''
         frame = document.createElement('iframe')
         frame.sandbox = 'allow-scripts allow-top-navigation-by-user-activation allow-popups allow-modals allow-forms allow-downloads'
         frame.src = '../index.html'
@@ -84,7 +88,12 @@
         if (!m || m.sessionKey !== sessionKey) return
         if (m.action === 'stream-context-item') { contextMsg = m; sendContext() }
         else if (m.action === 'set-component-data') { localStorage.setItem(STORE, JSON.stringify(m.data.componentData)); log('saved data (' + JSON.stringify(m.data.componentData).length + ' bytes)') }
-        else if (m.action === 'set-size') { document.getElementById('stack').style.height = m.data.height + 'px' }
+        else if (m.action === 'set-size') {
+          if (document.getElementById('nosize').checked) return
+          const st = document.getElementById('stack')
+          st.classList.add('sized')
+          st.style.height = m.data.height + 'px'
+        }
         else if (m.action !== 'click') log(m.action)
       })
 
